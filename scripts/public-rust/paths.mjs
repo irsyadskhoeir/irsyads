@@ -37,7 +37,7 @@ export const copiedFiles = [
     'src/portfolio.rs', 'src/routes.rs'].map(file => 'apps/portfolio/' + file),
   ...publicPortfolio.map(file => 'apps/portfolio/public/' + file),
   ...assets,
-  'scripts/public-rust/paths.mjs', 'scripts/public-rust/verify-source.mjs',
+  'scripts/public-rust/paths.mjs', 'scripts/public-rust/verify-source.mjs', 'scripts/public-rust/release.mjs',
 ];
 
 export const printPath = (language, edition) =>

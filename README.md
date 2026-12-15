@@ -17,4 +17,6 @@ node apps/portfolio/cloudflare/package.mjs
 node --test apps/website/cloudflare/worker.test.mjs apps/portfolio/cloudflare/worker.test.mjs
 ```
 
-The packages record each release file's size and SHA-256 in the respective `build-rust-edge/manifest.json`. CI checks the tracked source, builds both packages, and tests them with local workerd. Cloudflare Access and releases are managed separately.
+The packages record each release file's size and SHA-256 in the respective `build-rust-edge/manifest.json`. CI checks the tracked source, builds both packages, and tests them with local workerd. The workflow for `main` stores a single staging artifact with both tested Workers and the source commit. Cloudflare Access and releases are managed separately.
+
+Verify a downloaded artifact with `node scripts/public-rust/release.mjs verify <directory> <manifest SHA-256 from the build log>`. The verifier checks every file and the two closed staging configurations.
