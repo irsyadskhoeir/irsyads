@@ -1,0 +1,191 @@
+.home-dialog {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-2);
+  inset: 0;
+  margin: auto;
+  padding: 16px;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.home-dialog::backdrop { background: rgb(11 29 53 / .54); }
+.home-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.home-dialog-heading h2 { font-family: var(--font-serif); font-size: 1.5rem; }
+.home-dialog :is(button, a, input) { min-height: 44px; border-radius: 8px; }
+.home-dialog :is(button, a) { display: inline-flex; align-items: center; padding-inline: 12px; }
+.home-dialog :is(button, a):hover { background: var(--color-surface-2); }
+.home-dialog input { display: block; width: 100%; margin-block: 12px; padding-inline: 12px; border: 1px solid var(--color-line); }
+.home-dialog li + li { margin-top: 2px; }
+.home-languages { display: flex; gap: 6px; margin-top: 12px; }
+.home-surface .lh-pilih[hidden] { display: none; }
+
+/* Use the center frame from Astro's default page-mascot sprite (MIT, nilbuild/page-mascot). */
+.fab-menyingkir:has(> .page-mascot-visual[data-mascot="owl"]) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.page-mascot-visual[data-mascot="owl"] {
+  background: url("/mascots/page-mascot/owl-directions.webp") center / 300% 300% no-repeat;
+}
+
+.page-mascot-visual[data-mascot="owl"] > svg {
+  display: none;
+}
+
+.page-mascot-visual[data-mascot="owl"] {
+  background-position: var(--owl-direction-x, 50%) var(--owl-direction-y, 50%);
+}
+
+.page-mascot-visual[data-mascot="owl"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/mascots/page-mascot/owl-reactions.webp")
+    var(--owl-reaction-x, 0%) var(--owl-reaction-y, 0%) / 300% 300% no-repeat;
+  opacity: 0;
+}
+
+[data-mascot-direction="0"], [data-mascot-direction="3"], [data-mascot-direction="6"] { --owl-direction-x: 0%; }
+[data-mascot-direction="2"], [data-mascot-direction="5"], [data-mascot-direction="8"] { --owl-direction-x: 100%; }
+[data-mascot-direction="0"], [data-mascot-direction="1"], [data-mascot-direction="2"] { --owl-direction-y: 0%; }
+[data-mascot-direction="6"], [data-mascot-direction="7"], [data-mascot-direction="8"] { --owl-direction-y: 100%; }
+[data-mascot-reaction="1"], [data-mascot-reaction="7"] { --owl-reaction-x: 50%; }
+[data-mascot-reaction="2"], [data-mascot-reaction="8"] { --owl-reaction-x: 100%; }
+[data-mascot-reaction="7"], [data-mascot-reaction="8"] { --owl-reaction-y: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) [data-mascot="owl"][data-mascot-reaction] {
+    background-image: none;
+  }
+
+  :root:not([data-motion="reduce"]) [data-mascot="owl"][data-mascot-reaction]::after {
+    opacity: 1;
+  }
+
+  :root:not([data-motion="reduce"]) [data-mascot="owl"][data-mascot-bounce] {
+    animation: owl-bounce 420ms ease-out;
+  }
+}
+
+:root[data-motion="reduce"] .page-mascot-visual[data-mascot="owl"] {
+  background-position: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-mascot-visual[data-mascot="owl"] { background-position: center; }
+}
+
+@keyframes owl-bounce {
+  25% { transform: scale(1.08, .9); }
+  65% { transform: scale(.97, 1.04); }
+}
+
+.mascot-support {
+  position: fixed;
+  inset: auto;
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 8.5rem);
+  inset-inline-end: 1rem;
+  margin: 0;
+  padding: .625rem;
+  border: 1px solid var(--color-line);
+  border-radius: .875rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-2);
+}
+
+.mascot-support a {
+  display: block;
+  padding: .625rem;
+  font-size: .875rem;
+}
+
+@media print {
+  .mascot-support { display: none !important; }
+}
+
+.portfolio-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem 1.25rem;
+    padding: .5rem 1rem;
+    border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.portfolio-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: .2em;
+}
+
+.portfolio-nav a:hover, .portfolio-nav a:focus-visible { text-decoration: underline; }
+
+.publications h4 a { text-decoration: underline; text-underline-offset: .2em; }
+
+.cvm-qr summary {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    width: fit-content;
+    min-height: 44px;
+    padding: .45rem .85rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.cvm-qr summary::-webkit-details-marker { display: none; }
+.cvm-qr summary::before { content: "+" / ""; }
+.cvm-qr[open] { flex-basis: 100%; }
+.cvm-qr[open] summary::before { content: "−" / ""; }
+.cvm-qr-panel { margin-block-start: .75rem; }
+.cvm-qr-code { width: min(100%, 14rem); border: 1px solid #c9c9c9; background: #fff; }
+.cvm-qr-code svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+
+@media print { .cvm-qr { display: none !important; } }
+
+.cvm-languages,
+body[data-irsyads-access="wifi"] .cvm-languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-block: .75rem;
+}
+
+.cvm-languages a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: .7rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.cvm-languages a[aria-current="page"] {
+    background: var(--color-ink, #10243c);
+    color: var(--color-surface, #fff);
+    font-weight: 700;
+}
+
+.cvm-qr { scroll-margin-block-start: calc(var(--header-h, 72px) + 7rem); }
+
+.cvm-languages a[data-qr-state="open"],
+.cvm-info:has(.cvm-qr[open]) .cvm-languages a[data-qr-state="closed"] { display: none; }
+
+.cvm-info:has(.cvm-qr[open]) .cvm-languages a[data-qr-state="open"] { display: inline-flex; }
+
+@media print { .cvm-languages { display: none !important; } }

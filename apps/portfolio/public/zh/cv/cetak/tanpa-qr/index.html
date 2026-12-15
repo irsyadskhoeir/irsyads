@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:wght@500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+Sundanese:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><title>极简简历 — Muhammad Irsyad Sirojul Khoeir</title><meta name="robots" content="noindex, nofollow"><meta name="author" content="Muhammad Irsyad Sirojul Khoeir"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans+Sundanese:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- is:inline: PDF dicetak lewat file://, jadi CSS inti tetap ada di dalam berkas --><style>
+      :root {
+        --tinta: #111827;
+        --tinta-2: #374151;
+        --redup: #6b7280;
+        --garis: #d1d5db;
+        --aksen: #192a40;
+      }
+      * { box-sizing: border-box; }
+      html {
+        background: #f1f3f6;
+      }
+      html[data-theme="dark"] {
+        background: #0f1117;
+      }
+      body {
+        margin: 0;
+        background: transparent;
+        font-family: var(--font-sans, "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif);
+        font-size: 9.2pt;
+        line-height: 1.5;
+        color: var(--tinta);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding-bottom: 60px;
+      }
+
+      /* Topbar navigasi mandiri (Zero-dependency) */
+      .bilah-navigasi {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        padding: 9px 16px;
+      }
+      :root[data-theme="dark"] .bilah-navigasi {
+        background: rgba(20, 22, 30, 0.88);
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+      .bilah-isi {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .tombol-kembali {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-ink, #111827);
+        text-decoration: none;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--color-line, #e5e7eb);
+        background: var(--color-surface, #fff);
+        transition: background 150ms, border-color 150ms;
+      }
+      .tombol-kembali:hover {
+        background: var(--color-surface-2, #f3f4f6);
+      }
+      :root[data-theme="dark"] .tombol-kembali {
+        background: #1f222e;
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #f3f4f6;
+      }
+      .bilah-format {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        background: rgba(0, 0, 0, 0.04);
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      :root[data-theme="dark"] .bilah-format {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .format-item {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--color-muted, #6b7280);
+        text-decoration: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        transition: color 150ms, background 150ms;
+      }
+      .format-item:hover {
+        color: var(--color-ink, #111827);
+      }
+      :root[data-theme="dark"] .format-item:hover {
+        color: #fff;
+      }
+      .format-aktif {
+        background: #ffffff;
+        color: #111827 !important;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      :root[data-theme="dark"] .format-aktif {
+        background: #2a2e3d;
+        color: #ffffff !important;
+      }
+      .bilah-aksi {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tombol-cetak {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-ink, #111827);
+        background: var(--color-surface, #fff);
+        border: 1px solid var(--color-line, #e5e7eb);
+        border-radius: 10px;
+        padding: 6px 12px;
+        cursor: pointer;
+        transition: background 150ms;
+      }
+      .tombol-cetak:hover {
+        background: var(--color-surface-2, #f3f4f6);
+      }
+      :root[data-theme="dark"] .tombol-cetak {
+        background: #1f222e;
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #f3f4f6;
+      }
+      .tombol-unduh {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+        background: #192a40;
+        border: none;
+        border-radius: 10px;
+        padding: 6px 14px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(25, 42, 64, 0.25);
+        transition: opacity 150ms, transform 150ms;
+      }
+      :root[data-theme="dark"] .tombol-unduh {
+        background: #3b82f6;
+        box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+      }
+      .tombol-unduh:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+      }
+
+      /* Kertas Dokumen (A4) */
+      .kertas {
+        width: 100%;
+        max-width: 210mm;
+        margin: 20px auto;
+        padding: 24px 20px;
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Desktop: Standar A4 Sejati */
+      @media screen and (min-width: 840px) {
+        .kertas {
+          width: 210mm;
+          min-height: 297mm;
+          margin: 32px auto;
+          padding: 15mm 15mm 14mm;
+          border-radius: 4px;
+          border: 1px solid rgba(0, 0, 0, 0.09);
+          box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+        }
+      }
+
+      .format-item, .tombol-kembali { white-space: nowrap; }
+      /* Mobile & Layar Sentuh */
+      @media screen and (max-width: 680px) {
+        /* Bilah atas: kembali (ikon) + aksi di baris pertama, pemilih format
+           selebar layar di baris kedua dan bisa digeser — dulu keempat
+           tautannya dipaksa muat satu baris sehingga "1 Halaman" terlipat
+           dan tautan terakhir terpotong di tepi kanan. */
+        .bilah-navigasi { margin-inline: -12px; width: auto; padding: 8px 12px; }
+        .bilah-isi { flex-wrap: wrap; gap: 8px; }
+        .tombol-kembali { padding: 0; width: 38px; height: 38px; justify-content: center; }
+        .tombol-kembali span { display: none; }
+        .bilah-format { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+        .bilah-format::-webkit-scrollbar { display: none; }
+        .format-item { flex-shrink: 0; padding: 8px 12px; }
+        body {
+          padding: 0 12px 36px;
+        }
+        .kertas {
+          margin: 10px auto;
+          padding: 18px 14px;
+          border-radius: 14px;
+        }
+        .kepala {
+          grid-template-columns: 1fr !important;
+          gap: 12px !important;
+        }
+        .foto {
+          width: 68px !important;
+          height: 90px !important;
+        }
+        .kontak {
+          grid-template-columns: 1fr !important;
+          gap: 6px !important;
+          font-size: 8.5pt !important;
+        }
+        section {
+          grid-template-columns: 1fr !important;
+          gap: 6px !important;
+          padding: 10px 0 !important;
+        }
+        h1 {
+          font-size: 16pt !important;
+          word-break: break-word;
+        }
+        h2 {
+          font-size: 8.5pt !important;
+          margin-bottom: 2px !important;
+        }
+        .entri-kepala { flex-wrap: wrap; gap: 2px; }
+        .waktu { white-space: normal; }
+        .bahasa {
+          grid-template-columns: 1fr !important;
+          gap: 6px !important;
+        }
+        .verifikasi {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 10px !important;
+        }
+      }
+
+      /* ---------- kepala ---------- */
+      .kepala {
+        display: grid;
+        grid-template-columns: 1fr 27mm;
+        gap: 7mm;
+        align-items: start;
+        padding-bottom: 5mm;
+        border-bottom: 1.4pt solid var(--aksen);
+      }
+      h1 {
+        margin: 0;
+        font-weight: 800;
+        font-size: 21pt;
+        line-height: 1.08;
+        letter-spacing: -0.2pt;
+        text-transform: uppercase;
+        color: var(--aksen);
+      }
+      .gelar { margin-top: 1.4mm; font-size: 10.5pt; font-weight: 600; color: var(--tinta); }
+      .jabatan { margin-top: 1.2mm; font-size: 9.6pt; color: var(--tinta-2); }
+      .sunda { margin-top: 1.6mm; font-family: "Noto Sans Sundanese", sans-serif; font-size: 9.5pt; color: var(--redup); }
+      .foto { width: 27mm; height: 36mm; object-fit: cover; border-radius: 1.5mm; display: block; }
+
+      .kontak {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.4mm 5mm;
+        padding: 3.6mm 0 4mm;
+        border-bottom: 0.6pt solid var(--garis);
+        font-size: 8.6pt;
+      }
+      .kontak span { display: block; font-size: 7pt; font-weight: 700; letter-spacing: 0.5pt; text-transform: uppercase; color: var(--redup); }
+      .kontak a { color: var(--tinta); text-decoration: none; overflow-wrap: anywhere; }
+
+      /* ---------- bagian ---------- */
+      section {
+        display: grid;
+        grid-template-columns: 33mm minmax(0, 1fr);
+        gap: 5mm;
+        padding: 3.8mm 0;
+        border-bottom: 0.6pt solid var(--garis);
+      }
+      section:last-of-type { border-bottom: 0; }
+      h2 {
+        margin: 0;
+        font-size: 8.2pt;
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: 0.7pt;
+        text-transform: uppercase;
+        color: var(--aksen);
+      }
+      h3 { margin: 0; font-size: 9.4pt; font-weight: 700; line-height: 1.35; }
+      h4 { margin: 2.4mm 0 0.6mm; font-size: 7.6pt; font-weight: 700; letter-spacing: 0.4pt; text-transform: uppercase; color: var(--redup); }
+      h4:first-child { margin-top: 0; }
+      p { margin: 0; color: var(--tinta-2); }
+
+      section > div { min-width: 0; overflow-wrap: anywhere; }
+      .entri + .entri { margin-top: 3mm; }
+      .entri-kepala { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
+      .waktu { flex: none; font-size: 8.4pt; font-weight: 600; color: var(--redup); white-space: nowrap; }
+      .lembaga { margin-top: 0.3mm; color: var(--tinta-2); }
+      .lembaga a { color: var(--tinta-2); text-decoration: none; }
+      ul { margin: 1mm 0 0; padding-inline-start: 4.2mm; }
+      li { margin: 0.35mm 0; color: var(--tinta-2); }
+      li::marker { color: var(--aksen); }
+      .sitasi li { margin: 0.9mm 0; padding-inline-start: 0.5mm; }
+      .sitasi li:first-child { margin-top: 0; }
+      .sitasi i { color: var(--tinta); }
+      .kecil { font-size: 8.4pt; color: var(--tinta-2); }
+
+      .bahasa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8mm 6mm; }
+      .bahasa b { font-weight: 600; color: var(--tinta); }
+
+      .verifikasi { display: flex; gap: 4.5mm; align-items: center; }
+      .qr { width: 19mm; height: 19mm; flex: none; }
+      .qr svg { width: 100%; height: 100%; display: block; }
+      .verifikasi a { color: var(--aksen); font-weight: 600; text-decoration: none; }
+
+      /* ---------- bahasa Arab ---------- */
+      html[lang="ar"] body { font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.65; }
+      html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h4, html[lang="ar"] .kontak span { letter-spacing: 0; text-transform: none; }
+      html[lang="ar"] h1 { font-size: 23pt; line-height: 1.25; font-weight: 700; }
+      html[lang="ar"] h2 { font-size: 9.4pt; font-weight: 700; }
+      html[lang="ar"] h4 { font-size: 8.4pt; }
+      html[lang="ar"] .kontak span { font-size: 7.8pt; }
+      .nama-latin { margin-top: 1mm; font-size: 11pt; font-weight: 700; color: var(--tinta); letter-spacing: 0.2pt; }
+      .ltr { direction: ltr; unicode-bidi: isolate; }
+      html[lang="ar"] .sitasi li { text-align: left; }
+
+      @media print {
+        html, body { background: #fff !important; }
+        body { padding: 0 !important; }
+        .pemilih-cv, .sembunyi-cetak, .bilah-unduh-pdf { display: none !important; }
+        .kertas { width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+        @page { size: A4; margin: 11mm 12mm; }
+        body { line-height: 1.42; }
+        html[lang="ar"] body { line-height: 1.5; }
+        .kepala { gap: 5mm; padding-bottom: 4mm; }
+        .kontak { gap: 1.2mm 4mm; padding: 2.7mm 0 3mm; font-size: 9pt; break-inside: avoid; }
+        /* Block flow lets long sections continue across print pages instead of
+           fragmenting a grid row containing the heading and the whole section. */
+        section { display: flow-root; padding: 2.7mm 0; }
+        section > h2 { float: inline-start; width: 29mm; }
+        section > :not(h2) { margin-inline-start: 33mm; }
+        .entri + .entri { margin-top: 1.9mm; }
+        .entri-kepala { gap: 2.5mm; }
+        ul { margin-top: 0.7mm; }
+        .sitasi li { margin: 0.65mm 0; }
+        .entri, .verifikasi, .kepala, .bagian-ringkas { break-inside: avoid; }
+        /* Keep the short language section together in Chromium's paged layout. */
+        .bagian-ringkas { display: inline-block; width: 100%; vertical-align: top; }
+        .bagian-ringkas > h2 { float: inline-start; width: 29mm; }
+        .bagian-ringkas > .bahasa { display: block; margin-inline-start: 33mm; }
+        .bagian-ringkas .bahasa > div + div { margin-top: 0.6mm; }
+        h2 { break-after: avoid; }
+      }
+
+      /* Tertanam di /cv/minimalis (halaman situs): bilah milik dokumen ini
+         disembunyikan karena halaman induk sudah punya header situs dan
+         pemilih format CV yang sama dengan CV lain. */
+      html.tertanam, html.tertanam body { background: transparent !important; }
+      html.tertanam body { padding: 0 !important; }
+      html.tertanam .bilah-navigasi { display: none !important; }
+      html.tertanam .kertas { margin-top: 0 !important; margin-bottom: 0 !important; }
+    </style><style>body { font-family: "Plus Jakarta Sans", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI", sans-serif; }</style></head><body><!-- Bilah Navigasi Atas (Khusus Tampilan Web, Tersembunyi saat Cetak) --><header class="bilah-navigasi sembunyi-cetak"><div class="bilah-isi"><!-- Kiri: Tombol Kembali ke Halaman Profil About --><a href="/zh/about" class="tombol-kembali" title="返回个人资料"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span>返回个人资料</span></a><!-- Tengah: Format Switcher CV --><nav class="bilah-format"><a href="/zh/cv" class="format-item">学术简历</a><a href="/zh/cv/resume" class="format-item">简历摘要</a><a href="/zh/cv/formal" class="format-item">正式简历</a><span class="format-item format-aktif">极简简历（PDF）</span></nav><!-- Kanan: Aksi Cetak & Unduh PDF Asli --><div class="bilah-aksi"><button data-cv-print="" type="button" class="tombol-cetak" aria-label="打印或保存 PDF" title="打印或保存 PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg><span class="sembunyi-hp">打印或保存 PDF</span></button></div></div></header><main class="kertas"><header class="kepala"><div><h1>Muhammad Irsyad Sirojul Khoeir</h1><div class="gelar" dir="ltr">S.Sos., M.Sos., C.PS.</div><div class="jabatan">副校长兼教务主任 · 社会学教师 · 伊斯兰传播学讲师</div><div class="sunda" lang="su-Sund">ᮙᮥᮠᮙ᮪ᮙᮓ᮪ ᮄᮁᮯᮓ᮪ ᮞᮤᮛᮧᮏᮥᮜ᮪ ᮮᮧᮈᮄᮁ</div></div><img class="foto" src="/irsyad.webp" alt="Muhammad Irsyad Sirojul Khoeir"></header><div class="kontak"><div><span>电话</span><a class="ltr" href="tel:+6285798887027">+62 857-9888-7027</a></div><div><span>电子邮箱</span><a class="ltr" href="mailto:irsyad@irsyads.com">irsyad@irsyads.com</a></div><div><span>所在地</span>印度尼西亚西爪哇省普哇加达 (Purwakarta, West Java, Indonesia)</div><div><span>网站</span><a class="ltr" href="https://irsyads.com">irsyads.com</a></div><div><span>LinkedIn</span><a class="ltr" href="https://www.linkedin.com/in/irsyadskhoeir">linkedin.com/in/irsyadskhoeir</a></div><div><span>Google Scholar</span><a class="ltr" href="https://scholar.google.com/citations?user=8EgtoTgAAAAJ&hl=id">scholar.google.com</a></div><div><span>ORCID</span><a class="ltr" href="https://orcid.org/0009-0003-8011-6205">orcid.org/0009-0003-8011-6205</a></div></div><section><h2>个人简介</h2><p>伊斯兰传播与广播学学者（社会科学硕士 M.Sos.，优等生荣誉 Cum Laude），专注研究宗教社会学、先知修辞学及数字素养。现任 MA Insan Cendekia Nusantara 副校长主管课程并讲授高中社会学课程，同时在 STAI DR. KH. EZ. Muttaqien Purwakarta 讲授传播与宣教学课程。创办并运营 Irsyads 数字学习生态系统——包含学术门户、在线互动课堂及电子签名文档查验系统，直接应用于日常教学实践。</p></section><section><h2>教育背景</h2><div><div class="entri"><div class="entri-kepala"><h3>社会科学硕士 (M.Sos.)，伊斯兰传播与广播学</h3><span class="waktu">2023年 — 2025年6月26日</span></div><div class="lembaga">万隆国立伊斯兰大学 (UIN Sunan Gunung Djati Bandung)</div><ul><li>GPA 3.92 / 4.00 — 优等生荣誉 (Cum Laude)</li><li>硕士论文 — <a href="https://digilib.uinsgd.ac.id/125730/" lang="id" dir="ltr">Retorika Profetik dalam Dakwah Mama Cianting</a>.</li></ul></div><div class="entri"><div class="entri-kepala"><h3>社会科学学士 (S.Sos.)，伊斯兰传播与广播学</h3><span class="waktu">2019年10月 — 2023年5月25日</span></div><div class="lembaga">STAI DR. KH. EZ. Muttaqien Purwakarta</div><ul><li>GPA 3.77 / 4.00 — 优等生荣誉 (Cum Laude)</li><li>曾活跃于伊斯兰传播学生会 (HIMAKOPI)、高校宣教活动及社会宗教志愿服务。</li></ul></div></div></section><section><h2>工作经历</h2><div><div class="entri"><div class="entri-kepala"><h3>副校长兼教务主任 (Vice Principal for Curriculum)</h3><span class="waktu">2026年5月 — 至今</span></div><div class="lembaga">MA Insan Cendekia Nusantara, Purwakarta</div><ul><li>根据基金会任命文件，于2026年5月18日获任命。负责课程与学业评估，编制2026/2027学年学校运营课程及46项课程管理流程，并担任质量保障团队负责人（2026年11月–2028年）。</li></ul></div><div class="entri"><div class="entri-kepala"><h3>社会学教师 (Sociology Teacher)</h3><span class="waktu">2026年4月 — 至今</span></div><div class="lembaga">MA Insan Cendekia Nusantara, Purwakarta</div><ul><li>2026年4月25日受聘为试用教师，2026年10月24日转为正式教师。</li><li>讲授 E 阶段社会学课程</li><li>依托 Irsyads Academy 开展数字化教学、线上考勤、计算机测评 (CBT) 及学生学业发展跟踪</li></ul></div><div class="entri"><div class="entri-kepala"><h3>兼任讲师 (Adjunct Lecturer)</h3><span class="waktu">2025年1月 — 至今</span></div><div class="lembaga">STAI DR. KH. EZ. Muttaqien Purwakarta</div><ul><li>讲授传播学、社会学、媒体管理及宣教课程，并制定教学大纲与数字化评估。</li></ul></div><div class="entri"><div class="entri-kepala"><h3>骨干教师与寄宿制学校督导研修</h3><span class="waktu">2026年4月24日 — 5月14日</span></div><div class="lembaga">印尼宗教事务部直属 MAN Insan Cendekia Serpong</div><ul><li>完成卓越寄宿制学校管理的 138 课时专业培训</li><li>研修深度学习、大爱德育课程体系融合与测评</li><li>开展教学设计方案开发、公开课督导及书院导师管理</li></ul></div><div class="entri"><div class="entri-kepala"><h3>助教 (Teaching Assistant)</h3><span class="waktu">2023年 — 2024年</span></div><div class="lembaga">STAI DR. KH. EZ. Muttaqien Purwakarta</div><ul><li>协助本科课程授课、辅导资料编排及本科生学业指导</li></ul></div><div class="entri"><div class="entri-kepala"><h3>宗教指导员（专业实务实习）</h3><span class="waktu">2022年9月5日 — 11月19日</span></div><div class="lembaga">普哇加达 Bojong 区宗教事务处 (KUA)</div><ul><li>开展社区宗教心理疏导与地方民俗文教活动</li></ul></div></div></section><section id="digital-projects"><h2>数字项目</h2><div><div class="entri"><div class="entri-kepala"><h3>Irsyads Toolkit</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼开发者 · <a class="ltr" href="https://app.irsyads.com/">app.irsyads.com</a></div><ul><li>巽他文字、词典、密码与教学工具</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads Wallet</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼开发者 · <a class="ltr" href="https://wallet.irsyads.com/">wallet.irsyads.com</a></div><ul><li>个人财务、现金流与储蓄管理</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads Academy</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼运营者 · <a class="ltr" href="https://academy.irsyads.com/">academy.irsyads.com</a></div><ul><li>课程、学习资源与测评</li><li>所有已发布课程，包括受限课程：4 门课程、36 个模块、360 份资料（含 144 份练习）。</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads CBT</h3></div><div class="lembaga">开发者 · <a class="ltr" href="https://cbt.irsyads.com/">cbt.irsyads.com</a></div><ul><li>按计划开展计算机考试并提供准考证</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Curriculum MA ICN</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼开发者 · <a class="ltr" href="https://curriculum.irsyads.com/">curriculum.irsyads.com</a></div><ul><li>学校课程、大纲与课表管理</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads Mosque</h3></div><div class="lembaga">开发者 · <a class="ltr" href="https://mosque.irsyads.com">mosque.irsyads.com</a></div><ul><li>在电视上显示清真寺信息，通过同一网络中的手机管理</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads Verify</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼主管 · <a class="ltr" href="https://verify.irsyads.com/">verify.irsyads.com</a></div><ul><li>验证文档与电子签名</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads Letters</h3></div><div class="lembaga">开发者 · <a class="ltr" href="https://letters.irsyads.com/">letters.irsyads.com</a></div><ul><li>无需账户即可申请电子签名信函</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads ID (Universal SSO)</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼架构师 · <a class="ltr" href="https://id.irsyads.com/">id.irsyads.com</a></div><ul><li>一个账户，使用 Irsyads 应用</li></ul></div><div class="entri"><div class="entri-kepala"><h3>Irsyads LessonCraft</h3><span class="waktu">2026年 — 至今</span></div><div class="lembaga">创办人兼开发者 · <a class="ltr" href="https://app.irsyads.com/modul-ajar">app.irsyads.com/modul-ajar</a></div><ul><li>在 Irsyads Toolkit 中构建课程文档、学习目标和评估标准</li></ul></div></div></section><section><h2>出版物</h2><ul class="sitasi" style="margin-top:0"><li dir="ltr"><span dir="ltr">Khoeir, M. I. S., &amp; Yulianty, N. (2024-12-18). <a href="https://doi.org/10.31294/abdikom.v4i2.1883" lang="id" dir="ltr">Participatory Action Research dalam Pengembangan Digitalisasi Berbasis Potensi Masyarakat Desa Cihanjawar</a>. Jurnal Abdimas Komunikasi dan Bahasa, 4(2), 64–71.</span></li><li dir="ltr"><span dir="ltr">Khoeir, M. I. S., &amp; Nugraha, R. (2024-12-15). <a href="https://books.uinsgd.ac.id/index.php/books/catalog/book/156" lang="id" dir="ltr">Emojipedia Budaya: Kajian Budaya Non-Verbal dalam Perspektif Nilai Islam di Era Digital</a>. Vol. 1. Gunung Djati Publishing.</span></li><li dir="ltr"><span dir="ltr">Khoeir, M. I. S., Kusumaningtyas, A. D., &amp; Siswanto, S. (2023-06-29). <a href="https://doi.org/10.21043/at-tabsyir.v10i1.20331" lang="id" dir="ltr">Retorika Dakwah Mama Cianting: Analisis Gaya Dakwah K.H. Enjang Muhyidin Abdul Jabar</a>. AT-TABSYIR: Jurnal Komunikasi Penyiaran Islam, 10(1), 123–142.</span></li><li dir="ltr"><span dir="ltr">Khoeir, M. I. S. (2025-06). <a href="https://digilib.uinsgd.ac.id/125730/" lang="id" dir="ltr">Retorika Profetik dalam Dakwah Mama Cianting</a>. UIN Sunan Gunung Djati Bandung.</span></li><li dir="ltr"><span dir="ltr">Khoeir, M. I. S. (2022). Agama, Media, dan Isu Gender terhadap Terorisme Perempuan.</span></li><li dir="ltr"><span dir="ltr">Khoeir, M. I. S. (2022). Komunikasi Profetik.</span></li></ul></section><section><h2>认证与培训</h2><div><h4>专业认证</h4><ul style="margin-top: 0px;"><li><b>Certified Professional Public Speaker (C.PS.) — 40 课时</b> — Action Training Center (No. 289/CPS/ACTION/V/2024)，2024</li><li><b>Gemini Certified Educator (有效至 2029)</b> — Google for Education，2026</li></ul><h4>培训</h4><ul style="margin-top: 0px;"><li><b>示范高中教育与寄宿管理研修 — 138 课时</b> — MAN Insan Cendekia Serpong, 印尼宗教事务部，2026</li><li><b>HERTECH: AI 赋能培训 — 32 课时</b> — ICT Watch · 亚太 AI 赋能基金 (AI Opportunity Fund)，2026</li><li><b>PROLINER #9 数字素养项目 — 优秀等级</b> — 印度尼西亚加查马达大学 (UGM) 数字社会中心，2023</li></ul><h4>其他专业发展</h4><p class="kecil">Microsoft Skills for Jobs: Excel 数据分析（Microsoft &amp; Jobstreet，2025） · Microsoft Skills for Jobs: Microsoft Word（Microsoft &amp; Jobstreet，2025） · Microsoft 365 Copilot 基础实战培训（Jobstreet Career Hub，2025） · TikTok 的社会与政治影响 (Difussion #116)（加查马达大学数字社会中心 (CfDS UGM)，2024） · GreenTech: 绿色环保科技 (Difussion #99)（加查马达大学数字社会中心 (CfDS UGM)，2023） · 数字素养: 社交媒体中的宗教理性（印度尼西亚通信与信息技术部，2023）</p></div></section><section><h2>组织与社会服务</h2><div><div class="entri"><div class="entri-kepala"><h3>主席 (Chairperson)</h3><span class="waktu">2023年 — 2025年</span></div><div class="lembaga">普哇加达伊斯兰传播青年学者学术联合会</div><ul><li>领导青年学者学术交流、伊斯兰传播实践研讨及社区公益志愿宣讲</li></ul></div><div class="entri"><div class="entri-kepala"><h3>部委主管 (Head of Da'wah Division)</h3><span class="waktu">2021年 — 2022年</span></div><div class="lembaga">STAI DR. KH. EZ. Muttaqien 学生联合会 (HIMAKOPI)</div><ul><li>统筹校园宣教学术论坛、广播传播实训与社会志愿服务项目</li></ul></div></div></section><section class="bagian-ringkas"><h2>语言能力</h2><div class="bahasa"><div><b>印度尼西亚语 (Indonesian)</b> — 母语 (Native)</div><div><b>巽他语 (Sundanese)</b> — 地方母语 (Native)</div><div><b>英语 (English)</b> — 专业工作熟练 (Professional Working) — TOEFA 567</div><div><b>阿拉伯语 (Arabic)</b> — 学术与宗教研读 (Academic &amp; Religious) — TOAFL 554</div><div><b>中文 (Mandarin)</b> — 基础学术交流 (Basic Academic)</div></div></section><section><h2>专业技能</h2><ul style="margin-top:0"><li><b>社会宗教研究 (Socio-Religious Studies)：</b>宗教社会学 (Sociology of Religion)、当代伊斯兰思潮与运动、社会变迁 (Social Transformation)、宣教学研究 (Da'wah Studies)</li><li><b>传播与修辞学 (Communication &amp; Rhetoric)：</b>先知传播学 (Prophetic Communication)、宣教修辞学 (Da'wah Rhetoric)、公共演讲 (Public Speaking)、数字时代的非语言传播</li><li><b>课程与教育学 (Curriculum &amp; Education)：</b>课程设计与开发 (Curriculum Design)、深度学习教学法 (Deep Learning)、数字化测评系统 (CBT)、学术质量保障体系</li><li><b>教育技术 (Learning Technology)：</b>学习管理系统 (LMS) 运营、数字化教学资源与导学案、人工智能在教育中的应用 (AI in Education)、社交媒体上的宗教包容与理性</li></ul></section></main>
+</body></html>

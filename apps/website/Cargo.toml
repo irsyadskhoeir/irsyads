@@ -1,0 +1,22 @@
+[package]
+name = "irsyads-website"
+description = "IRSYADS official institutional website (irsyads.com) built with Rust, Leptos, and WebAssembly."
+default-run = "irsyads-website"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+irsyads-core = { path = "../../crates/core" }
+irsyads-ui = { path = "../../crates/ui" }
+js-sys = "0.3"
+leptos = { version = "0.7", features = ["csr"] }
+leptos_router = { version = "0.7" }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Document", "Element", "Event", "EventTarget", "Location", "SubmitEvent", "Window"] }
+
+[lints]
+workspace = true

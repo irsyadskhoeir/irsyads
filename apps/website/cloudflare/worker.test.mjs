@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { initSync, website_document_paths } from '../build-rust-edge/website-edge.js';
+
+const require = createRequire(import.meta.url);
+const { Miniflare, convertV4MiniflareOptions } = createRequire(require.resolve('wrangler'))('miniflare');
+const app = new URL('../', import.meta.url);
+const fullPath = path => fileURLToPath(new URL(path, app));
+const read = path => readFile(fullPath(path));
+const config = JSON.parse(await read('wrangler.jsonc'));
+const manifest = JSON.parse(await read('build-rust-edge/manifest.json'));
+const origin = 'https://irsyadskhoeir-institutional-website-staging.example.test';
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+test('the offline Cloudflare package serves the canonical Rust website', async () => {
+  assert.equal(config.name, 'irsyadskhoeir-institutional-website-staging');
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.ok(!config.route && !config.routes);
+  assert.equal(config.assets.run_worker_first, true);
+  assert.equal(config.assets.html_handling, 'none');
+  assert.equal(config.assets.not_found_handling, 'none');
+
+  for (const [path, entry] of Object.entries(manifest)) {
+    const bytes = await read(path);
+    assert.equal(bytes.length, entry.size, path);
+    assert.equal(sha256(bytes), entry.sha256, path);
+    assert.ok(entry.size <= 25 * 1024 * 1024, path);
+  }
+  initSync({ module: await read('build-rust-edge/website-edge_bg.wasm') });
+  const paths = website_document_paths().split('\n');
+  assert.equal(paths.length, 44);
+  assert.equal(new Set(paths).size, 44);
+  for (const path of ['/ar/contact', '/zh/contact', '/ar/privacy', '/zh/privacy', '/ar/privasi', '/zh/privasi']) {
+    assert.ok(paths.includes(path), path);
+  }
+
+  const outbound = [];
+  const worker = new Miniflare(convertV4MiniflareOptions({
+    host: '127.0.0.1',
+    modulesRoot: fullPath('.'),
+    modules: [
+      { type: 'ESModule', path: fullPath(config.main) },
+      { type: 'ESModule', path: fullPath('build-rust-edge/website-edge.js') },
+      { type: 'CompiledWasm', path: fullPath('build-rust-edge/website-edge_bg.wasm') },
+    ],
+    compatibilityDate: config.compatibility_date,
+    assets: {
+      directory: fullPath(config.assets.directory),
+      binding: config.assets.binding,
+      run_worker_first: config.assets.run_worker_first,
+      routerConfig: { has_user_worker: true },
+      assetConfig: { html_handling: config.assets.html_handling, not_found_handling: config.assets.not_found_handling },
+    },
+    outboundService: request => {
+      outbound.push(request.url);
+      return new Response(null, { status: 503 });
+    },
+  }));
+  const fetchLocal = (path, options = {}) => worker.dispatchFetch(origin + path, { redirect: 'manual', ...options });
+  try {
+    const shell = await read('dist/index.html');
+    const checkDocument = async (path, status) => {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await fetchLocal(path, { method, headers: { 'If-None-Match': '*' } });
+        assert.equal(response.status, status, method + ' ' + path);
+        assert.equal(response.headers.get('location'), null, path);
+        assert.match(response.headers.get('content-type'), /^text\/html/);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', path);
+        assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', path);
+        assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), method === 'GET' ? shell : Buffer.alloc(0));
+      }
+    };
+    for (const path of paths) {
+      await checkDocument(path + '?source=q%2B1&next=%2Far%2Fprivasi', 200);
+      if (path !== '/') await checkDocument(path + '/?source=q%2B1', 200);
+    }
+    for (const path of ['/404', '/ar/about', '/zh/about', '/ar/missing', '/id/tidak-ada', '/cv', '/library', '/ar//privasi', '/id/privacy+']) {
+      await checkDocument(path, 404);
+    }
+    for (const path of ['/404.html', '/index.html', '/missing.js', '/mascots/missing.webp', '/.trunk-lock', '/src/domain/mod.rs', '/wrangler.jsonc', '/ar%2Fprivacy']) {
+      const response = await fetchLocal(path);
+      assert.equal(response.status, 404, path);
+      assert.match(response.headers.get('content-type'), /^text\/plain/);
+      assert.equal(await response.text(), 'Not Found\n');
+      const head = await fetchLocal(path, { method: 'HEAD' });
+      assert.equal(head.status, 404, path);
+      assert.equal(await head.text(), '');
+    }
+    for (const [path, entry] of Object.entries(manifest).filter(([path]) => path.startsWith('dist/') && path !== 'dist/index.html')) {
+      const uri = '/' + path.slice('dist/'.length);
+      const response = await fetchLocal(uri + '?revision=check');
+      assert.equal(response.status, 200, uri);
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      assert.equal(sha256(Buffer.from(await response.arrayBuffer())), entry.sha256);
+      if (uri.endsWith('.wasm')) assert.equal(response.headers.get('content-type'), 'application/wasm');
+      const head = await fetchLocal(uri, { method: 'HEAD' });
+      assert.equal(head.status, 200, uri);
+      assert.equal(await head.text(), '');
+    }
+    const post = await fetchLocal('/ar/contact', { method: 'POST', body: 'example' });
+    assert.equal(post.status, 405);
+    assert.equal(post.headers.get('allow'), 'GET, HEAD');
+    assert.deepEqual(outbound, []);
+  } finally {
+    await worker.dispose();
+  }
+});

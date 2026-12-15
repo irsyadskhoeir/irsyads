@@ -1,0 +1,15 @@
+[package]
+name = "irsyads-ui"
+description = "Shared IRSYADS Design System and Leptos UI components for the Rust & WebAssembly ecosystem."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+leptos = { version = "0.7", features = ["csr"] }
+
+[lints]
+workspace = true

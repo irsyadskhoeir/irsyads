@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { checkStageContent, languagePrefix, languages } from './content.mjs';
+import { initSync, portfolio_document_paths } from '../build-rust-edge/portfolio-edge.js';
+
+const require = createRequire(import.meta.url);
+const { Miniflare, convertV4MiniflareOptions } = createRequire(require.resolve('wrangler'))('miniflare');
+const app = new URL('../', import.meta.url);
+const pathFor = path => fileURLToPath(new URL(path, app));
+const read = path => readFile(pathFor(path));
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const config = JSON.parse(await read('wrangler.jsonc'));
+const manifest = JSON.parse(await read('build-rust-edge/manifest.json'));
+
+test('the portfolio staging package preserves approved content and isolates Verify Offline', async () => {
+  assert.equal(config.name, 'irsyadskhoeir-professional-portfolio-staging');
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.equal(Boolean(config.route || config.routes), false);
+  assert.equal(config.assets.run_worker_first, true);
+  for (const [path, info] of Object.entries(manifest)) {
+    const bytes = await read(path);
+    assert.equal(bytes.length, info.size, path);
+    assert.equal(digest(bytes), info.sha256, path);
+    assert.ok(info.size <= 25 * 1024 * 1024, path);
+    assert.doesNotMatch(path, /\.(?:pdf|sqlite)$|\/sertifikat\/|verify.offline/i);
+    if (/\.(?:html|js|svg|css|wasm)$/.test(path)) checkStageContent(bytes.toString('utf8'), path);
+  }
+  assert.deepEqual(await read('build-rust-edge/assets/irsyad.webp'), await read('public/irsyad.webp'));
+  initSync({ module: await read('build-rust-edge/portfolio-edge_bg.wasm') });
+  const documents = portfolio_document_paths().split('\n');
+  assert.equal(documents.length, 28);
+  assert.equal(new Set(documents).size, 28);
+  const dependencies = [];
+  const worker = new Miniflare(convertV4MiniflareOptions({
+    host: '127.0.0.1',
+    modulesRoot: pathFor('.'),
+    modules: [
+      { type: 'ESModule', path: pathFor(config.main) },
+      { type: 'ESModule', path: pathFor('build-rust-edge/portfolio-edge.js') },
+      { type: 'CompiledWasm', path: pathFor('build-rust-edge/portfolio-edge_bg.wasm') },
+    ],
+    compatibilityDate: config.compatibility_date,
+    assets: {
+      directory: pathFor(config.assets.directory),
+      binding: config.assets.binding,
+      run_worker_first: config.assets.run_worker_first,
+      routerConfig: { has_user_worker: true },
+      assetConfig: { html_handling: config.assets.html_handling, not_found_handling: config.assets.not_found_handling },
+    },
+    outboundService: request => {
+      dependencies.push(request.url);
+      return new Response(null, { status: 503 });
+    },
+  }));
+  const fetch = (path, method = 'GET') => worker.dispatchFetch('https://portfolio.example.test' + path, { method, redirect: 'manual' });
+  const status = async (path, expected, mime) => {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await fetch(path, method);
+      assert.equal(response.status, expected, method + ' ' + path);
+      assert.equal(response.headers.get('Location'), null, path);
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store', path);
+      assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow', path);
+      assert.match(response.headers.get('content-type'), mime);
+      if (method === 'HEAD') assert.equal(await response.text(), '');
+      else await response.body?.cancel();
+    }
+  };
+  try {
+    for (const path of documents) {
+      await status(path + '?source=check%2B1', 200, /^text\/html/);
+      if (path !== '/') await status(path + '/', 200, /^text\/html/);
+    }
+    for (const lang of languages) {
+      const prefix = languagePrefix(lang);
+      for (const edition of ['minimalis', 'dengan-qr', 'tanpa-qr']) {
+        const url = prefix + '/cv/cetak/' + edition + '/?print=1';
+        await status(url, 200, /^text\/html/);
+        const response = await fetch(url);
+        const html = await response.text();
+        assert.match(html, /data-irsyads-print/);
+        assert.match(html, /Muhammad Irsyad Sirojul Khoeir/);
+        assert.match(html, /<script type="module">/);
+        assert.equal(html.includes('class="profil-qr"'), edition !== 'tanpa-qr');
+        assert.equal(response.headers.get('Content-Security-Policy').includes("frame-ancestors 'self'"), true);
+      }
+    }
+    for (const path of ['/404', '/verify/offline', '/verify/offline/MIN-ID-20261210', '/ar/cv/cetak/other', '/unregistered']) {
+      await status(path, 404, /^text\/html/);
+    }
+    for (const path of ['/index.html', '/print/id-tanpa-qr.html', '/cv/Muhammad-Irsyad-Sirojul-Khoeir-CV.pdf', '/sertifikat/01-cps-action-training-2024.webp', '/.trunk-lock']) {
+      await status(path, 404, /^text\/plain/);
+    }
+    const photo = await fetch('/irsyad.webp');
+    assert.equal(photo.status, 200);
+    assert.equal(digest(Buffer.from(await photo.arrayBuffer())), manifest['build-rust-edge/assets/irsyad.webp'].sha256);
+    assert.equal((await fetch('/ar/cv', 'POST')).status, 405);
+    assert.deepEqual(dependencies, []);
+  } finally {
+    await worker.dispose();
+  }
+});

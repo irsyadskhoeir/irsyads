@@ -1,0 +1,12 @@
+[package]
+name = "irsyads-core"
+description = "Core domain types, canonical hostnames, and internationalisation primitives for the IRSYADS digital ecosystem."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/ui",
+    "apps/website",
+    "apps/portfolio",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["IRSYADS <admin@irsyads.com>"]
+license = "MIT"
+repository = "https://github.com/irsyadskhoeir/irsyads"
+homepage = "https://irsyads.com"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
