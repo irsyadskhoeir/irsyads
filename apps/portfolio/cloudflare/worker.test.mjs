@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { parseHTML } from 'linkedom';
 import { checkStageContent, languagePrefix, languages, publicHref } from './content.mjs';
 import { initSync, portfolio_document_paths } from '../build-rust-edge/portfolio-edge.js';
 
@@ -99,6 +100,18 @@ test('the portfolio staging package preserves approved content and isolates Veri
     for (const path of documents) {
       await status(path + '?source=check%2B1', 200, /^text\/html/);
       if (path !== '/') await status(path + '/', 200, /^text\/html/);
+      const response = await fetch(path + '?source=canonical%2Bcheck');
+      const { document } = parseHTML(await response.text());
+      const locale = /^\/(id|ar|zh)(?:\/|$)/.exec(path)?.[1] ?? 'en';
+      const canonical = path.replace(/\/about$/, '') || '/';
+      assert.equal(document.documentElement.getAttribute('lang'), locale, path);
+      assert.equal(document.documentElement.getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr', path);
+      assert.equal(document.querySelectorAll('head link[rel="canonical"]').length, 1, path);
+      assert.equal(document.querySelector('head link[rel="canonical"]').getAttribute('href'), 'https://portfolio.irsyads.com' + canonical, path);
+      assert.match(document.title, /Muhammad Irsyad Sirojul Khoeir/u, path);
+      assert.notEqual(document.title, 'Muhammad Irsyad Sirojul Khoeir — Portfolio', path);
+      assert.ok(document.querySelector('meta[name="description"]').getAttribute('content').trim(), path);
+      assert.equal(response.headers.get('etag'), null, path);
     }
     for (const lang of languages) {
       const prefix = languagePrefix(lang);

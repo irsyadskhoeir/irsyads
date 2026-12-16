@@ -1,5 +1,5 @@
 import edge from '../build-rust-edge/portfolio-edge_bg.wasm';
-import { AssetDecision, indexable_portfolio_document, initSync, plan_portfolio_request, portfolio_print_asset } from '../build-rust-edge/portfolio-edge.js';
+import { AssetDecision, indexable_portfolio_document, initSync, plan_portfolio_request, portfolio_document_metadata, portfolio_print_asset } from '../build-rust-edge/portfolio-edge.js';
 
 initSync({ module: edge });
 
@@ -17,6 +17,19 @@ function plain(status, message, extraHeaders) {
   const headers = new Headers(extraHeaders);
   headers.set('Content-Type', 'text/plain; charset=utf-8');
   return new Response(message + '\n', { status, headers });
+}
+
+function withDocumentMetadata(request, response, [language, direction, title, description, canonical]) {
+  if (!canonical) return response;
+  // The upstream validators describe the shared shell, not the per-route response.
+  for (const header of ['Content-Length', 'ETag', 'Last-Modified']) response.headers.delete(header);
+  if (request.method === 'HEAD') return response;
+  return new HTMLRewriter()
+    .on('html', { element(el) { el.setAttribute('lang', language); el.setAttribute('dir', direction); } })
+    .on('head > title', { element(el) { el.setInnerContent(title); } })
+    .on('head > meta[name="description"]', { element(el) { el.setAttribute('content', description); } })
+    .on('head', { element(el) { el.append(`<link rel="canonical" href="${canonical}">`, { html: true }); } })
+    .transform(response);
 }
 
 export default {
@@ -40,6 +53,9 @@ export default {
     }
     const allowIndexing = target === AssetDecision.Page && IRSYADS_PUBLIC_INDEXING === 'enabled' &&
       url.origin === 'https://portfolio.irsyads.com' && indexable_portfolio_document(url.pathname);
-    return reply(request, document, target === AssetDecision.MissingPage ? 404 : 200, allowIndexing);
+    const response = reply(request, document, target === AssetDecision.MissingPage ? 404 : 200, allowIndexing);
+    return target === AssetDecision.Page
+      ? withDocumentMetadata(request, response, portfolio_document_metadata(url.pathname))
+      : response;
   },
 };

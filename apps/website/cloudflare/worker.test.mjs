@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { parseHTML } from 'linkedom';
 import { initSync, website_document_paths } from '../build-rust-edge/website-edge.js';
 
 const require = createRequire(import.meta.url);
@@ -65,6 +66,8 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
   const fetchLocal = (path, options = {}) => worker.dispatchFetch(origin + path, { redirect: 'manual', ...options });
   try {
     const shell = await read('dist/index.html');
+    const shellDocument = parseHTML(shell.toString()).document;
+    const aliases = { layanan: 'services', ecosystem: 'services', insights: 'news', privasi: 'privacy', syarat: 'terms' };
     const checkDocument = async (path, status) => {
       for (const method of ['GET', 'HEAD']) {
         const response = await fetchLocal(path, { method, headers: { 'If-None-Match': '*' } });
@@ -74,13 +77,31 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
         assert.equal(response.headers.get('cache-control'), 'private, no-store', path);
         assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', path);
         assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
-        assert.deepEqual(Buffer.from(await response.arrayBuffer()), method === 'GET' ? shell : Buffer.alloc(0));
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (method === 'HEAD' || status !== 200) {
+          assert.deepEqual(bytes, method === 'GET' ? shell : Buffer.alloc(0));
+          continue;
+        }
+        const pathname = new URL(origin + path).pathname.replace(/\/$/, '') || '/';
+        const locale = /^(?:\/(id|ar|zh))(?:\/|$)/.exec(pathname)?.[1] ?? 'en-GB';
+        const canonical = pathname.replace(/[^/]+$/, name => aliases[name] ?? name);
+        const { document } = parseHTML(bytes.toString());
+        assert.equal(document.documentElement.getAttribute('lang'), locale, path);
+        assert.equal(document.documentElement.getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr', path);
+        assert.equal(document.querySelectorAll('head link[rel="canonical"]').length, 1, path);
+        assert.equal(document.querySelector('head link[rel="canonical"]').getAttribute('href'), 'https://irsyads.com' + canonical, path);
+        assert.match(document.title, /\S+.*IRSYADS/u, path);
+        assert.ok(document.querySelector('meta[name="description"]').getAttribute('content').trim(), path);
+        assert.equal(document.body.innerHTML, shellDocument.body.innerHTML, path);
+        assert.equal(response.headers.get('etag'), null, path);
       }
     };
     for (const path of paths) {
       await checkDocument(path + '?source=q%2B1&next=%2Far%2Fprivasi', 200);
       if (path !== '/') await checkDocument(path + '/?source=q%2B1', 200);
     }
+    const localized = parseHTML(await (await fetchLocal('/id/about')).text()).document;
+    assert.match(localized.title, /Tentang/u);
     for (const path of ['/404', '/ar/about', '/zh/about', '/ar/missing', '/id/tidak-ada', '/cv', '/library', '/ar//privasi', '/id/privacy+']) {
       await checkDocument(path, 404);
     }

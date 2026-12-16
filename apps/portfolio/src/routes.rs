@@ -53,29 +53,50 @@ macro_rules! declare_paths {
 
 portfolio_routes!(declare_paths);
 
-macro_rules! indexable_kind {
-    ($locale:ident, About) => {
-        true
-    };
-    ($locale:ident, Cv($format:path)) => {
-        crate::cv::page(HomeLocale::$locale, $format).is_some_and(|page| !page.noindex)
-    };
-}
-
-macro_rules! indexable_routes {
+macro_rules! document_routes {
     ((); $($path:literal => $locale:ident, $kind:ident $(($format:path))?;)*) => {
-        /// Applies the index policy from the same metadata used by the portfolio page.
-        pub fn indexable_document_path(pathname: &str) -> bool {
+        fn document_route(pathname: &str) -> Option<(HomeLocale, PageKind)> {
             let path = pathname.trim_end_matches('/');
             match if path.is_empty() { "/" } else { path } {
-                $($path => indexable_kind!($locale, $kind $(($format))?),)*
-                _ => false,
+                $($path => Some((HomeLocale::$locale, PageKind::$kind $(($format))?)),)*
+                _ => None,
             }
         }
     };
 }
 
-portfolio_routes!(indexable_routes);
+portfolio_routes!(document_routes);
+
+/// Applies the index policy from the same metadata used by the portfolio page.
+pub fn indexable_document_path(pathname: &str) -> bool {
+    match document_route(pathname) {
+        Some((_, PageKind::About)) => true,
+        Some((locale, PageKind::Cv(format))) => crate::cv::page(locale, format).is_some_and(|page| !page.noindex),
+        None => false,
+    }
+}
+
+/// Provides the language, direction, title, description and canonical URL for a document.
+pub fn document_metadata(pathname: &str) -> Option<[&'static str; 5]> {
+    let (locale, kind) = document_route(pathname)?;
+    let (title, description, canonical) = match kind {
+        PageKind::About => {
+            let content = crate::about::content(locale);
+            let canonical = locale.select([
+                "https://portfolio.irsyads.com/",
+                "https://portfolio.irsyads.com/id",
+                "https://portfolio.irsyads.com/ar",
+                "https://portfolio.irsyads.com/zh",
+            ]);
+            (content.title, content.description, canonical)
+        }
+        PageKind::Cv(format) => {
+            let page = crate::cv::page(locale, format)?;
+            (page.title, page.description, page.canonical)
+        }
+    };
+    Some([locale.code(), locale.direction(), title, description, canonical])
+}
 
 macro_rules! render_routes {
     (($dark:ident $($local:tt)*); $($path:tt => $locale:ident, $kind:ident $(($variant:path))?;)*) => {
