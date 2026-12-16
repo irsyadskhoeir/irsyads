@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { checkStageContent, languagePrefix, languages } from './content.mjs';
+import { checkStageContent, languagePrefix, languages, publicHref } from './content.mjs';
 import { initSync, portfolio_document_paths } from '../build-rust-edge/portfolio-edge.js';
 
 const require = createRequire(import.meta.url);
@@ -15,6 +15,31 @@ const read = path => readFile(pathFor(path));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const config = JSON.parse(await read('wrangler.jsonc'));
 const manifest = JSON.parse(await read('build-rust-edge/manifest.json'));
+initSync({ module: await read('build-rust-edge/portfolio-edge_bg.wasm') });
+
+test('staging sign-in returns readers to the portfolio route in each language', () => {
+  for (const path of portfolio_document_paths().split('\n')) {
+    const suffix = path + '?focus=research%20notes&tag=1&tag=2#publications';
+    const login = new URL('http://localhost:4323/?intent=login&lang=id');
+    login.searchParams.set('redirect', 'https://irsyads.com' + suffix);
+    const rewritten = new URL(publicHref(login.href));
+    assert.equal(rewritten.origin, 'https://id.irsyads.com');
+    assert.equal(rewritten.searchParams.get('redirect'), 'https://portfolio.irsyads.com' + suffix);
+    assert.equal(rewritten.searchParams.get('intent'), 'login');
+    assert.equal(rewritten.searchParams.get('lang'), 'id');
+    assert.equal(publicHref(rewritten.href), rewritten.href);
+
+    login.protocol = 'https:';
+    login.host = 'id.irsyads.com';
+    login.port = '';
+    assert.equal(publicHref(login.href), rewritten.href);
+  }
+  for (const target of ['https://irsyads.com/id/contact', 'https://academy.irsyads.com/', 'https://example.test/id/cv']) {
+    const login = new URL('https://id.irsyads.com/');
+    login.searchParams.set('redirect', target);
+    assert.equal(publicHref(login.href), login.href);
+  }
+});
 
 test('the portfolio staging package preserves approved content and isolates Verify Offline', async () => {
   assert.equal(config.name, 'irsyadskhoeir-professional-portfolio-staging');
@@ -31,7 +56,6 @@ test('the portfolio staging package preserves approved content and isolates Veri
     if (/\.(?:html|js|svg|css|wasm)$/.test(path)) checkStageContent(bytes.toString('utf8'), path);
   }
   assert.deepEqual(await read('build-rust-edge/assets/irsyad.webp'), await read('public/irsyad.webp'));
-  initSync({ module: await read('build-rust-edge/portfolio-edge_bg.wasm') });
   const documents = portfolio_document_paths().split('\n');
   assert.equal(documents.length, 28);
   assert.equal(new Set(documents).size, 28);

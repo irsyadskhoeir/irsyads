@@ -15,20 +15,32 @@ const printNote = [
 ];
 const website = 'https://irsyads.com';
 const portfolio = 'https://portfolio.irsyads.com';
+const identity = 'https://id.irsyads.com';
+const localIdentity = 'http://localhost:4323';
+const portfolioPaths = new Set(languages.flatMap(lang => {
+  const prefix = languagePrefix(lang);
+  return [prefix || '/', prefix + '/about', prefix + '/cv',
+    ...formats.filter(format => format !== 'academic').map(format => prefix + '/cv/' + format)];
+}));
 const prohibited = /https?:\/\/(?:localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?=[:/\s"'\x00]|$)|\/verify\/offline|Verify-Offline-|Verify-LAN-|MIN-(?:EN|ID|AR|ZH)-20261210|["']\/sertifikat\//i;
 
 export function checkStageContent(content, filename) {
   if (prohibited.test(content)) throw new Error('Local verification or private asset reference in ' + filename);
 }
 
-function publicHref(value) {
+export function publicHref(value) {
   if (value === 'https://github.com/irsyadmsk') return 'https://github.com/irsyadskhoeir';
-  if (!value.startsWith('http://localhost:432')) return value;
+  if (!value.startsWith('http://localhost:432') && !value.startsWith(identity + '/')) return value;
   const local = new URL(value);
-  if (local.origin === 'http://localhost:4323') {
-    const destination = new URL(local.pathname + local.search + local.hash, 'https://id.irsyads.com');
-    if (destination.searchParams.get('redirect') === website + '/') {
-      destination.searchParams.set('redirect', portfolio + '/');
+  if (local.origin === identity || local.origin === localIdentity) {
+    const destination = new URL(local.href);
+    destination.protocol = 'https:';
+    destination.host = 'id.irsyads.com';
+    destination.port = '';
+    const target = URL.parse(destination.searchParams.get('redirect') ?? '');
+    const path = target?.pathname.replace(/\/$/, '') || '/';
+    if (target?.origin === website && !target.username && !target.password && portfolioPaths.has(path)) {
+      destination.searchParams.set('redirect', portfolio + target.pathname + target.search + target.hash);
     }
     return destination.href;
   }
