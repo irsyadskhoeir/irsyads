@@ -83,10 +83,13 @@ mod tests {
             "alex@example.org",
             "",
             "",
-            "Hello IRSYADS",
+            "Hello IRSYADS\nSecond line\r\nThird line",
         );
         assert!(url_en.contains("Institutional%20Enquiry"));
-        assert!(url_en.contains("Message%3A%0AHello%20IRSYADS"));
+        assert!(url_en.ends_with("Message%3A%0D%0AHello%20IRSYADS%0D%0ASecond%20line%0D%0AThird%20line"));
+
+        let multiline = build_contact_mailto(Locale::EnGb, "Alex", "alex@example.org", "", "Partnership\r\nMeeting", "Hello");
+        assert!(multiline.starts_with("mailto:hello@irsyads.com?subject=Partnership%20Meeting&body="));
     }
 
     #[test]

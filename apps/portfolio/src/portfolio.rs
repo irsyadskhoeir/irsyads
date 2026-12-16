@@ -103,6 +103,16 @@ pub fn PortfolioPage(
     let query = RwSignal::new(String::new());
     let prefix = locale.select(["", "/id", "/ar", "/zh"]);
     let profile_path = format!("{prefix}/about");
+    let login_destination = cv.as_ref().map_or_else(
+        || format!("https://portfolio.irsyads.com{profile_path}"),
+        |page| page.canonical.to_owned(),
+    );
+    let login_href = format!(
+        "https://id.irsyads.com/?intent=login&lang={}&redirect={}",
+        locale.code(),
+        login_destination.replace(':', "%3A").replace('/', "%2F"),
+    );
+    let login_label = locale.select(["Sign in", "Masuk", "تسجيل الدخول", "登录"]);
     let research_path = format!("{profile_path}#keahlian");
     let publications_path = format!("{profile_path}#publikasi");
     let cv_path = format!("{prefix}/cv");
@@ -231,13 +241,26 @@ pub fn PortfolioPage(
                         .collect_view()
                 }}</ul>
             </dialog>
-            <dialog id="home-mobile-menu" class="home-dialog" aria-labelledby="home-menu-label">
+            <dialog
+                id="home-mobile-menu"
+                class="home-dialog"
+                aria-labelledby="home-menu-label"
+                on:close=move |_| {
+                    #[cfg(target_arch = "wasm32")]
+                    if let Ok(Some(trigger)) = document().query_selector(".pemicu-panel[aria-controls='home-mobile-menu']") {
+                        let _ = trigger.set_attribute("aria-expanded", "false");
+                    }
+                }
+            >
                 <div class="home-dialog-heading">
                     <h2 id="home-menu-label">{menu_label}</h2>
                     <form method="dialog"><button aria-label=close_label>"×"</button></form>
                 </div>
                 <nav aria-label=menu_label>
-                    <ul>{entries.into_iter().map(|(label, href)| view! { <li><a href=href>{label}</a></li> }).collect_view()}</ul>
+                    <ul>
+                        {entries.into_iter().map(|(label, href)| view! { <li><a href=href>{label}</a></li> }).collect_view()}
+                        <li><a href=login_href rel="external">{login_label}</a></li>
+                    </ul>
                     <ul class="home-languages">
                         <li><a href=if about { "/about" } else { "/" } lang="en">"EN"</a></li>
                         <li><a href=if about { "/id/about" } else { "/id" } lang="id">"ID"</a></li>
@@ -269,13 +292,15 @@ fn handle_surface_click(event: web_sys::MouseEvent, dark: RwSignal<bool>) {
         {
             let _ = dlg.show_modal();
         }
-    } else if target.closest(".pemicu-panel").ok().flatten().is_some() {
+    } else if let Ok(Some(trigger)) = target.closest(".pemicu-panel") {
         event.prevent_default();
         if let Some(dlg) = document()
             .get_element_by_id("home-mobile-menu")
             .and_then(|el| el.dyn_into::<web_sys::HtmlDialogElement>().ok())
         {
-            let _ = dlg.show_modal();
+            if dlg.show_modal().is_ok() {
+                let _ = trigger.set_attribute("aria-expanded", "true");
+            }
         }
     }
 }

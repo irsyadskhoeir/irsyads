@@ -11,6 +11,7 @@ use crate::routes::{
 };
 use irsyads_core::{Locale, Service};
 use irsyads_ui::{LogoMark, ServiceCard, TAGLINE};
+use leptos::html;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::{use_location, use_navigate};
@@ -1302,6 +1303,9 @@ pub fn build_contact_mailto(
     body.push_str(":\n");
     body.push_str(message.trim());
 
+    let final_subject = final_subject.split(['\r', '\n']).filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" ");
+    let body = body.replace("\r\n", "\n").replace('\r', "\n").replace('\n', "\r\n");
+
     format!(
         "mailto:hello@irsyads.com?subject={}&body={}",
         encode_mailto_component(&final_subject),
@@ -1318,14 +1322,15 @@ fn ContactDraftComposer(locale: ReadSignal<Locale>) -> impl IntoView {
     let (topic, set_topic) = signal(None::<usize>);
     let (subject, set_subject) = signal(String::new());
     let (message, set_message) = signal(String::new());
-    let (draft_ready, set_draft_ready) = signal(false);
+    let (prepared_draft, set_prepared_draft) = signal(None::<String>);
+    let message_field = NodeRef::<html::Textarea>::new();
 
     let copy = move || contact_copy(locale.get());
     let topic_label = move |selected: Option<usize>| {
         selected.and_then(|index| copy().topics.get(index).copied()).unwrap_or("")
     };
 
-    let draft_href = move || {
+    let draft_href = Memo::new(move |_| {
         build_contact_mailto(
             locale.get(),
             &name.get(),
@@ -1334,29 +1339,26 @@ fn ContactDraftComposer(locale: ReadSignal<Locale>) -> impl IntoView {
             &subject.get(),
             &message.get(),
         )
-    };
+    });
+    let draft_ready = move || prepared_draft.with(|ready| draft_href.with(|href| ready.as_ref() == Some(href)));
+
+    Effect::new(move |_| {
+        if let Some(field) = message_field.get() {
+            let only_whitespace = message.with(|value| !value.is_empty() && value.trim().is_empty());
+            field.set_custom_validity(if only_whitespace { copy().message_required_notice } else { "" });
+        }
+    });
 
     let on_submit = move |ev: web_sys::SubmitEvent| {
         ev.prevent_default();
-        set_draft_ready.set(true);
-        let href = build_contact_mailto(
-            locale.get_untracked(),
-            &name.get_untracked(),
-            &email.get_untracked(),
-            topic_label(topic.get_untracked()),
-            &subject.get_untracked(),
-            &message.get_untracked(),
-        );
+        let href = draft_href.get_untracked();
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(window) = web_sys::window() {
                 let _ = window.location().set_href(&href);
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let _ = href;
-        }
+        set_prepared_draft.set(Some(href));
     };
 
     view! {
@@ -1377,6 +1379,7 @@ fn ContactDraftComposer(locale: ReadSignal<Locale>) -> impl IntoView {
                             type="text"
                             name="name"
                             required
+                            pattern=r".*\S.*"
                             autocomplete="name"
                             placeholder=move || copy().name_placeholder
                             prop:value=move || name.get()
@@ -1430,6 +1433,7 @@ fn ContactDraftComposer(locale: ReadSignal<Locale>) -> impl IntoView {
                     <span>{move || copy().message_label}</span>
                     <textarea
                         name="message"
+                        node_ref=message_field
                         rows="5"
                         required
                         placeholder=move || copy().message_placeholder
@@ -1442,11 +1446,13 @@ fn ContactDraftComposer(locale: ReadSignal<Locale>) -> impl IntoView {
                         <span>{move || copy().submit_label}</span>
                         <ArrowUpRightIcon />
                     </button>
-                    <a class="bk-link" href=draft_href>
-                        {move || copy().draft_open_link_label}
-                    </a>
+                    {move || draft_ready().then(|| view! {
+                        <a class="bk-link" href=move || draft_href.get()>
+                            {move || copy().draft_open_link_label}
+                        </a>
+                    })}
                 </div>
-                {move || draft_ready.get().then(|| view! {
+                {move || draft_ready().then(|| view! {
                     <p class="bk-form-status" role="status">
                         {move || copy().draft_ready_notice}
                     </p>
