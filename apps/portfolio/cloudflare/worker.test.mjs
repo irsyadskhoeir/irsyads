@@ -60,7 +60,7 @@ test('the portfolio staging package preserves approved content and isolates Veri
   assert.equal(documents.length, 28);
   assert.equal(new Set(documents).size, 28);
   const dependencies = [];
-  const worker = new Miniflare(convertV4MiniflareOptions({
+  const options = {
     host: '127.0.0.1',
     modulesRoot: pathFor('.'),
     modules: [
@@ -80,7 +80,8 @@ test('the portfolio staging package preserves approved content and isolates Veri
       dependencies.push(request.url);
       return new Response(null, { status: 503 });
     },
-  }));
+  };
+  const worker = new Miniflare(convertV4MiniflareOptions(options));
   const fetch = (path, method = 'GET') => worker.dispatchFetch('https://portfolio.example.test' + path, { method, redirect: 'manual' });
   const status = async (path, expected, mime) => {
     for (const method of ['GET', 'HEAD']) {
@@ -123,6 +124,31 @@ test('the portfolio staging package preserves approved content and isolates Veri
     assert.equal(photo.status, 200);
     assert.equal(digest(Buffer.from(await photo.arrayBuffer())), manifest['build-rust-edge/assets/irsyad.webp'].sha256);
     assert.equal((await fetch('/ar/cv', 'POST')).status, 405);
+
+    const stagedOnPublicHost = await worker.dispatchFetch('https://portfolio.irsyads.com/ar/cv', { method: 'HEAD' });
+    assert.equal(stagedOnPublicHost.headers.get('x-robots-tag'), 'noindex, nofollow');
+    await worker.setOptions(convertV4MiniflareOptions({ ...options, bindings: { IRSYADS_PUBLIC_INDEXING: 'enabled' } }));
+    const canonical = 'https://portfolio.irsyads.com';
+    const publicChecks = [
+      ...documents.map(path => [canonical + path, 200, /\/cv\//.test(path) ? 'noindex, nofollow' : null]),
+      [canonical + '/zh/cv/cetak/dengan-qr/', 200, 'noindex, nofollow'],
+      [canonical + '/id/cv/resume/?source=example', 200, 'noindex, nofollow'],
+      [canonical + '/missing', 404, 'noindex, nofollow'],
+      [canonical + '/verify/offline', 404, 'noindex, nofollow'],
+      [canonical + '/missing.js', 404, 'noindex, nofollow'],
+      ['http://portfolio.irsyads.com/cv', 200, 'noindex, nofollow'],
+      ['https://portfolio.irsyads.com:8443/cv', 200, 'noindex, nofollow'],
+      ['https://irsyadskhoeir-professional-portfolio-staging.example.workers.dev/cv', 200, 'noindex, nofollow'],
+    ];
+    for (const [url, expectedStatus, robots] of publicChecks) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.dispatchFetch(url, { method });
+        assert.equal(response.status, expectedStatus, url);
+        assert.equal(response.headers.get('x-robots-tag'), robots, url);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', url);
+        await response.body?.cancel();
+      }
+    }
     assert.deepEqual(dependencies, []);
   } finally {
     await worker.dispose();

@@ -1,6 +1,6 @@
 #[cfg(all(feature = "staging", target_arch = "wasm32"))]
 mod stage {
-    use irsyads_portfolio::routes::PUBLIC_DOCUMENT_PATHS;
+    use irsyads_portfolio::routes::{PUBLIC_DOCUMENT_PATHS, indexable_document_path};
     use wasm_bindgen::prelude::*;
 
     #[wasm_bindgen]
@@ -58,6 +58,11 @@ mod stage {
     #[wasm_bindgen]
     pub fn portfolio_document_paths() -> String {
         PUBLIC_DOCUMENT_PATHS.join("\n")
+    }
+
+    #[wasm_bindgen]
+    pub fn indexable_portfolio_document(pathname: &str) -> bool {
+        indexable_document_path(pathname)
     }
 }
 

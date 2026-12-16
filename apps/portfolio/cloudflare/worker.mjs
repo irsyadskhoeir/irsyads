@@ -1,12 +1,12 @@
 import edge from '../build-rust-edge/portfolio-edge_bg.wasm';
-import { AssetDecision, initSync, plan_portfolio_request, portfolio_print_asset } from '../build-rust-edge/portfolio-edge.js';
+import { AssetDecision, indexable_portfolio_document, initSync, plan_portfolio_request, portfolio_print_asset } from '../build-rust-edge/portfolio-edge.js';
 
 initSync({ module: edge });
 
-function reply(request, response, status = response.status) {
+function reply(request, response, status = response.status, allowIndexing = false) {
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', 'private, no-store');
-  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (!allowIndexing) headers.set('X-Robots-Tag', 'noindex, nofollow');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'no-referrer');
   headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
@@ -20,7 +20,7 @@ function plain(status, message, extraHeaders) {
 }
 
 export default {
-  async fetch(request, { ASSETS }) {
+  async fetch(request, { ASSETS, IRSYADS_PUBLIC_INDEXING }) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return reply(request, plain(405, 'Method Not Allowed', { Allow: 'GET, HEAD' }));
     }
@@ -38,6 +38,8 @@ export default {
     if (!document.ok) {
       return reply(request, plain(503, 'Service Unavailable'));
     }
-    return reply(request, document, target === AssetDecision.MissingPage ? 404 : 200);
+    const allowIndexing = target === AssetDecision.Page && IRSYADS_PUBLIC_INDEXING === 'enabled' &&
+      url.origin === 'https://portfolio.irsyads.com' && indexable_portfolio_document(url.pathname);
+    return reply(request, document, target === AssetDecision.MissingPage ? 404 : 200, allowIndexing);
   },
 };

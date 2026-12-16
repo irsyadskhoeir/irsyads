@@ -53,6 +53,30 @@ macro_rules! declare_paths {
 
 portfolio_routes!(declare_paths);
 
+macro_rules! indexable_kind {
+    ($locale:ident, About) => {
+        true
+    };
+    ($locale:ident, Cv($format:path)) => {
+        crate::cv::page(HomeLocale::$locale, $format).is_some_and(|page| !page.noindex)
+    };
+}
+
+macro_rules! indexable_routes {
+    ((); $($path:literal => $locale:ident, $kind:ident $(($format:path))?;)*) => {
+        /// Applies the index policy from the same metadata used by the portfolio page.
+        pub fn indexable_document_path(pathname: &str) -> bool {
+            let path = pathname.trim_end_matches('/');
+            match if path.is_empty() { "/" } else { path } {
+                $($path => indexable_kind!($locale, $kind $(($format))?),)*
+                _ => false,
+            }
+        }
+    };
+}
+
+portfolio_routes!(indexable_routes);
+
 macro_rules! render_routes {
     (($dark:ident $($local:tt)*); $($path:tt => $locale:ident, $kind:ident $(($variant:path))?;)*) => {
         view! {

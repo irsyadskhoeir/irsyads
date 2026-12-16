@@ -40,7 +40,7 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
   }
 
   const outbound = [];
-  const worker = new Miniflare(convertV4MiniflareOptions({
+  const options = {
     host: '127.0.0.1',
     modulesRoot: fullPath('.'),
     modules: [
@@ -60,7 +60,8 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
       outbound.push(request.url);
       return new Response(null, { status: 503 });
     },
-  }));
+  };
+  const worker = new Miniflare(convertV4MiniflareOptions(options));
   const fetchLocal = (path, options = {}) => worker.dispatchFetch(origin + path, { redirect: 'manual', ...options });
   try {
     const shell = await read('dist/index.html');
@@ -106,6 +107,27 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
     const post = await fetchLocal('/ar/contact', { method: 'POST', body: 'example' });
     assert.equal(post.status, 405);
     assert.equal(post.headers.get('allow'), 'GET, HEAD');
+
+    const stagedOnPublicHost = await worker.dispatchFetch('https://irsyads.com/id/about', { method: 'HEAD' });
+    assert.equal(stagedOnPublicHost.headers.get('x-robots-tag'), 'noindex, nofollow');
+    await worker.setOptions(convertV4MiniflareOptions({ ...options, bindings: { IRSYADS_PUBLIC_INDEXING: 'enabled' } }));
+    for (const [url, status, robots] of [
+      ['https://irsyads.com/id/about', 200, null],
+      ['https://irsyads.com/', 200, null],
+      ['https://irsyads.com/id/missing', 404, 'noindex, nofollow'],
+      ['https://irsyads.com/missing.js', 404, 'noindex, nofollow'],
+      ['https://irsyads.com:8443/id/about', 200, 'noindex, nofollow'],
+      ['http://irsyads.com/id/about', 200, 'noindex, nofollow'],
+      ['https://irsyadskhoeir-institutional-website-staging.example.workers.dev/id/about', 200, 'noindex, nofollow'],
+    ]) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.dispatchFetch(url, { method });
+        assert.equal(response.status, status, url);
+        assert.equal(response.headers.get('x-robots-tag'), robots, url);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', url);
+        await response.body?.cancel();
+      }
+    }
     assert.deepEqual(outbound, []);
   } finally {
     await worker.dispose();
