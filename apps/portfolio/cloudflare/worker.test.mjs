@@ -140,8 +140,53 @@ test('the portfolio staging package preserves approved content and isolates Veri
 
     const stagedOnPublicHost = await worker.dispatchFetch('https://portfolio.irsyads.com/ar/cv', { method: 'HEAD' });
     assert.equal(stagedOnPublicHost.headers.get('x-robots-tag'), 'noindex, nofollow');
-    await worker.setOptions(convertV4MiniflareOptions({ ...options, bindings: { IRSYADS_PUBLIC_INDEXING: 'enabled' } }));
     const canonical = 'https://portfolio.irsyads.com';
+    const checkSitemapClosed = async host => {
+      const headers = { 'X-Forwarded-Host': 'portfolio.irsyads.com', 'X-Forwarded-Proto': 'https' };
+      const robots = await worker.dispatchFetch(host + '/robots.txt', { headers });
+      assert.equal(robots.headers.get('x-robots-tag'), 'noindex, nofollow');
+      assert.equal(await robots.text(), 'User-agent: *\nDisallow: /\n');
+      const sitemap = await worker.dispatchFetch(host + '/sitemap.xml', { headers });
+      assert.equal(sitemap.status, 404, host);
+      assert.equal(sitemap.headers.get('cache-control'), 'private, no-store');
+      assert.equal(sitemap.headers.get('x-robots-tag'), 'noindex, nofollow');
+      await sitemap.body?.cancel();
+    };
+    await checkSitemapClosed(canonical);
+    await worker.setOptions(convertV4MiniflareOptions({ ...options, bindings: { IRSYADS_PUBLIC_INDEXING: 'enabled' } }));
+    for (const host of ['https://portfolio.example.test', 'https://irsyads.com', 'http://portfolio.irsyads.com', 'https://portfolio.irsyads.com:8443']) {
+      await checkSitemapClosed(host);
+    }
+    const robots = await worker.dispatchFetch(canonical + '/robots.txt');
+    assert.equal(robots.status, 200);
+    assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
+    assert.equal(await robots.text(), `User-agent: *\nAllow: /\nSitemap: ${canonical}/sitemap.xml\n`);
+    const robotsHead = await worker.dispatchFetch(canonical + '/robots.txt', { method: 'HEAD' });
+    assert.equal(robotsHead.status, 200);
+    assert.equal(await robotsHead.text(), '');
+    const sitemap = await worker.dispatchFetch(canonical + '/sitemap.xml?source=example');
+    assert.equal(sitemap.status, 200);
+    assert.equal(sitemap.headers.get('content-type'), 'application/xml; charset=utf-8');
+    assert.equal(sitemap.headers.get('cache-control'), 'private, no-store');
+    assert.equal(sitemap.headers.get('x-robots-tag'), null);
+    const xml = await sitemap.text();
+    assert.match(xml, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0\.9">/);
+    const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    assert.deepEqual(locations, ['/', '/id', '/ar', '/zh', '/cv', '/id/cv', '/ar/cv', '/zh/cv'].map(path => canonical + path));
+    for (const location of locations) {
+      const response = await worker.dispatchFetch(location);
+      assert.equal(response.status, 200, location);
+      assert.equal(response.headers.get('x-robots-tag'), null, location);
+      const { document } = parseHTML(await response.text());
+      assert.equal(document.querySelector('head link[rel="canonical"]').getAttribute('href'), location);
+    }
+    const sitemapHead = await worker.dispatchFetch(canonical + '/sitemap.xml', { method: 'HEAD' });
+    assert.equal(sitemapHead.status, 200);
+    assert.equal(await sitemapHead.text(), '');
+    const sitemapPost = await worker.dispatchFetch(canonical + '/sitemap.xml', { method: 'POST' });
+    assert.equal(sitemapPost.status, 405);
+    assert.equal(sitemapPost.headers.get('allow'), 'GET, HEAD');
+    await sitemapPost.body?.cancel();
     const publicChecks = [
       ...documents.map(path => [canonical + path, 200, /\/cv\//.test(path) ? 'noindex, nofollow' : null]),
       [canonical + '/zh/cv/cetak/dengan-qr/', 200, 'noindex, nofollow'],

@@ -131,7 +131,65 @@ test('the offline Cloudflare package serves the canonical Rust website', async (
 
     const stagedOnPublicHost = await worker.dispatchFetch('https://irsyads.com/id/about', { method: 'HEAD' });
     assert.equal(stagedOnPublicHost.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const publicOrigin = 'https://irsyads.com';
+    const sitemapPaths = ['/sitemap.xml', '/sitemap-index.xml', '/sitemap-0.xml'];
+    const checkSitemapClosed = async host => {
+      const spoofedHeaders = { 'X-Forwarded-Host': 'irsyads.com', 'X-Forwarded-Proto': 'https' };
+      const robots = await worker.dispatchFetch(host + '/robots.txt', { headers: spoofedHeaders });
+      assert.equal(robots.headers.get('x-robots-tag'), 'noindex, nofollow');
+      assert.equal(await robots.text(), 'User-agent: *\nDisallow: /\n');
+      for (const path of sitemapPaths) {
+        const response = await worker.dispatchFetch(host + path, { headers: spoofedHeaders });
+        assert.equal(response.status, 404, host + path);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store');
+        assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+        await response.body?.cancel();
+      }
+    };
+    await checkSitemapClosed(publicOrigin);
     await worker.setOptions(convertV4MiniflareOptions({ ...options, bindings: { IRSYADS_PUBLIC_INDEXING: 'enabled' } }));
+    for (const host of [origin, 'https://www.irsyads.com', 'http://irsyads.com', 'https://irsyads.com:8443']) {
+      await checkSitemapClosed(host);
+    }
+    const publicRobots = await worker.dispatchFetch(publicOrigin + '/robots.txt');
+    assert.equal(publicRobots.status, 200);
+    assert.equal(publicRobots.headers.get('content-type'), 'text/plain; charset=utf-8');
+    assert.equal(await publicRobots.text(), 'User-agent: *\nAllow: /\nSitemap: https://irsyads.com/sitemap-index.xml\n');
+    const headRobots = await worker.dispatchFetch(publicOrigin + '/robots.txt', { method: 'HEAD' });
+    assert.equal(headRobots.status, 200);
+    assert.equal(await headRobots.text(), '');
+    const readSitemap = async path => {
+      const response = await worker.dispatchFetch(publicOrigin + path + '?source=example');
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get('content-type'), 'application/xml; charset=utf-8');
+      assert.equal(response.headers.get('x-robots-tag'), null);
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      const head = await worker.dispatchFetch(publicOrigin + path, { method: 'HEAD' });
+      assert.equal(head.status, 200);
+      assert.equal(head.headers.get('content-type'), 'application/xml; charset=utf-8');
+      assert.equal(await head.text(), '');
+      const post = await worker.dispatchFetch(publicOrigin + path, { method: 'POST' });
+      assert.equal(post.status, 405);
+      assert.equal(post.headers.get('allow'), 'GET, HEAD');
+      await post.body?.cancel();
+      return response.text();
+    };
+    const index = await readSitemap('/sitemap-index.xml');
+    assert.match(index, /<sitemapindex xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0\.9">/);
+    assert.deepEqual([...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), [publicOrigin + '/sitemap-0.xml']);
+    const sitemap = await readSitemap('/sitemap.xml');
+    assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0\.9">/);
+    assert.equal(await readSitemap('/sitemap-0.xml'), sitemap);
+    const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    const canonicals = [...new Set(paths.map(path => publicOrigin + path.replace(/[^/]+$/, name => aliases[name] ?? name)))];
+    assert.deepEqual(locations.sort(), canonicals.sort());
+    for (const location of locations) {
+      const response = await worker.dispatchFetch(location);
+      assert.equal(response.status, 200, location);
+      assert.equal(response.headers.get('x-robots-tag'), null, location);
+      const { document } = parseHTML(await response.text());
+      assert.equal(document.querySelector('head link[rel="canonical"]').getAttribute('href'), location);
+    }
     for (const [url, status, robots] of [
       ['https://irsyads.com/id/about', 200, null],
       ['https://irsyads.com/', 200, null],
