@@ -69,7 +69,7 @@ pub enum PageKind {
 }
 
 /// Updates `<title>` and `<link id="irsyads-page-design" href=...>` on CSR navigation.
-fn sync_document_head(title: &'static str, design_href: &'static str) {
+pub(super) fn sync_document_head(title: &'static str, design_href: &'static str) {
     #[cfg(target_arch = "wasm32")]
     {
         if let Some(doc) = web_sys::window().and_then(|w| w.document()) {

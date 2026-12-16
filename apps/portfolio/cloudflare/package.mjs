@@ -58,6 +58,7 @@ try {
     'assets/img/latar/umum.webp',
     ...['academy', 'curriculum', 'letters', 'ruang', 'verify'].map(file => 'assets/img/cuplikan/' + file + '.webp'),
     ...['owl', 'cat', 'fox-ink'].flatMap(animal => ['directions', 'reactions'].map(frame => 'mascots/page-mascot/' + animal + '-' + frame + '.webp')),
+    'mascots/irsyads-wizard-owl.webp',
     ...['jakarta.ttf', 'jakarta-semibold.ttf', 'playfair.ttf', 'Jakarta-OFL.txt', 'Playfair-OFL.txt'].map(file => 'fonts/' + file),
   ];
   for (const path of publicFiles) {

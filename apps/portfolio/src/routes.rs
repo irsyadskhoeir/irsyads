@@ -1,7 +1,7 @@
 //! Portfolio router mapping all 28 personal About & CV routes + Verify Offline routes.
 
 use crate::cv::CvFormat;
-use crate::portfolio::{HomeLocale, PageKind, PortfolioPage};
+use crate::portfolio::{HomeLocale, PageKind, PortfolioPage, sync_document_head};
 #[cfg(not(feature = "staging"))]
 use crate::verify_offline::{VerifyOfflineDetail, VerifyOfflineIndex};
 use leptos::prelude::*;
@@ -113,23 +113,53 @@ macro_rules! render_routes {
 
 #[component]
 fn NotFound() -> impl IntoView {
+    let location = use_location();
+    let locale = Memo::new(move |_| location.pathname.with(|path| fallback_locale(path)));
+    let text = move || {
+        locale.get().select([
+            ("Page not found", "This page may have moved. You can return to the portfolio or open the academic CV.", "Back to portfolio", "Academic CV"),
+            ("Halaman tidak ditemukan", "Halaman ini mungkin sudah berpindah. Anda bisa kembali ke portofolio atau membuka CV Akademik.", "Kembali ke portofolio", "CV Akademik"),
+            ("الصفحة غير موجودة", "ربما نُقلت هذه الصفحة. يمكنك العودة إلى الملف الشخصي أو فتح السيرة الذاتية الأكاديمية.", "العودة إلى الملف الشخصي", "السيرة الذاتية الأكاديمية"),
+            ("找不到此页面", "此页面可能已迁移。您可以返回个人主页，或查看学术简历。", "返回个人主页", "学术简历"),
+        ])
+    };
+    Effect::new(move |_| sync_document_head(text().0, "/about/design.css"));
     #[cfg(not(feature = "staging"))]
-    let verify = || view! { " · " <a href="/verify/offline">"Verify Offline"</a> };
+    let verify = || view! { <a rel="external" href="/verify/offline">"Verify Offline"</a> };
     #[cfg(feature = "staging")]
     let verify = || ();
     view! {
-        <main id="main-content" data-status="404" style="max-width:720px;margin:64px auto;padding:0 20px;font-family:system-ui,sans-serif;">
-            <h1>"Page not found"</h1>
-            <p>"The requested portfolio or CV page does not exist."</p>
-            <p><a href="/">"Back to Portfolio"</a>{verify}</p>
+        <main id="main-content" class="portfolio-not-found" data-status="404" aria-labelledby="portfolio-404-title">
+            <div>
+                <p class="portfolio-error-code" dir="ltr">"404"</p>
+                <h1 id="portfolio-404-title">{move || text().0}</h1>
+                <p class="portfolio-error-message">{move || text().1}</p>
+                <div class="portfolio-error-actions">
+                    <a rel="external" href=move || locale.get().select(["/", "/id", "/ar", "/zh"])>{move || text().2}</a>
+                    <a rel="external" href=move || locale.get().select(["/cv", "/id/cv", "/ar/cv", "/zh/cv"])>{move || text().3}</a>
+                    {verify}
+                </div>
+            </div>
+            <img src="/mascots/irsyads-wizard-owl.webp" alt="" width="720" height="658" />
         </main>
+    }
+}
+
+fn fallback_locale(path: &str) -> HomeLocale {
+    match path.split('/').nth(1) {
+        Some("id") => HomeLocale::Id,
+        Some("ar") => HomeLocale::Ar,
+        Some("zh") => HomeLocale::Zh,
+        _ => HomeLocale::En,
     }
 }
 
 #[component]
 fn PortfolioShell() -> impl IntoView {
     let location = use_location();
-    let locale = Memo::new(move |_| location.pathname.with(|p| HomeLocale::for_path(p)));
+    let locale = Memo::new(move |_| {
+        location.pathname.with(|path| HomeLocale::for_path(path).unwrap_or_else(|| fallback_locale(path)))
+    });
     let dark = RwSignal::new(false);
 
     // Persist theme in localStorage (matching pilot `irsyads-home-theme`).
@@ -156,7 +186,7 @@ fn PortfolioShell() -> impl IntoView {
             .and_then(|w| w.document())
             .and_then(|d| d.document_element())
         {
-            let loc = locale.get().unwrap_or(HomeLocale::En);
+            let loc = locale.get();
             let _ = root.set_attribute("lang", loc.code());
             let _ = root.set_attribute("dir", loc.direction());
             let _ = root.set_attribute("data-white-canvas", "");

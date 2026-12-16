@@ -127,6 +127,97 @@
 
 .portfolio-nav a:hover, .portfolio-nav a:focus-visible { text-decoration: underline; }
 
+.portfolio-not-found {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  max-inline-size: 64rem;
+  margin: clamp(1rem, 6vw, 4rem) auto;
+  inline-size: calc(100% - 2rem);
+  padding: clamp(1rem, 5vw, 3.5rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-glass);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-2);
+}
+
+.portfolio-error-code {
+  inline-size: fit-content;
+  margin-block-end: .75rem;
+  color: var(--color-accent-ink);
+  font: 600 .875rem / 1.25 var(--font-mono);
+}
+
+.portfolio-not-found h1 {
+  font: 700 clamp(1.85rem, 5vw, 3.5rem) / 1.15 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+.portfolio-error-message {
+  margin-block: .75rem 1.5rem;
+  color: var(--color-muted);
+}
+
+.portfolio-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.portfolio-error-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: .55rem 1rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: .55rem;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.portfolio-error-actions a:first-child {
+  background: var(--color-accent);
+  color: var(--color-on-brand);
+}
+
+.portfolio-error-actions a:hover {
+  text-decoration: underline;
+}
+
+.portfolio-error-actions a:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
+}
+
+.portfolio-not-found img {
+  justify-self: center;
+  inline-size: min(100%, 19rem);
+  block-size: auto;
+}
+
+@media (max-width: 39rem) {
+  .portfolio-not-found {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portfolio-not-found img {
+    inline-size: min(70%, 12rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .portfolio-not-found img {
+    animation: portfolio-wizard-enter .4s ease-out;
+  }
+}
+
+@keyframes portfolio-wizard-enter {
+  from { transform: translateY(.45rem); }
+  to { transform: translateY(0); }
+}
+
 .publications h4 a { text-decoration: underline; text-underline-offset: .2em; }
 
 .cvm-qr summary {
