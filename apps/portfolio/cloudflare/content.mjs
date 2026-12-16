@@ -22,6 +22,7 @@ export function checkStageContent(content, filename) {
 }
 
 function publicHref(value) {
+  if (value === 'https://github.com/irsyadmsk') return 'https://github.com/irsyadskhoeir';
   if (!value.startsWith('http://localhost:432')) return value;
   const local = new URL(value);
   if (local.origin === 'http://localhost:4323') {

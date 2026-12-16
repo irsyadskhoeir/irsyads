@@ -1928,7 +1928,7 @@ pub fn Footer(locale: ReadSignal<Locale>) -> impl IntoView {
                                 </a>
                             </li>
                             <li>
-                                <a href="https://github.com/irsyadmsk" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                                <a href="https://github.com/irsyadskhoeir" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                                         <path d="M9.3 20.4c-3.5 1-3.5-1.8-4.9-2.2m9.8 4v-3.4c0-.9.1-1.3-.4-1.8 2.3-.3 4.6-1.1 4.6-5a3.9 3.9 0 0 0-1.1-2.7 3.6 3.6 0 0 0-.1-2.7s-.9-.3-2.9 1.1a10 10 0 0 0-5.2 0C7.1 6.3 6.2 6.6 6.2 6.6a3.6 3.6 0 0 0-.1 2.7A3.9 3.9 0 0 0 5 12c0 3.9 2.3 4.7 4.6 5-.3.3-.4.7-.4 1.2v3.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
                                     </svg>
